@@ -1,25 +1,26 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Clock, Users, MapPin, Phone, CheckCircle2, Loader2 } from 'lucide-react';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Calendar, Clock, Users, MapPin, Phone, Star, AlertCircle, MessageCircle } from 'lucide-react';
 
 const Booking = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Simulate an API call / Database insertion
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      
-      // Reset form after 5 seconds
-      setTimeout(() => {
-        setIsSubmitted(false);
-      }, 5000);
-    }, 1500);
+
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get('name');
+    const date = formData.get('date');
+    const time = formData.get('time');
+    const guests = formData.get('guests');
+
+    const message = `Hello, I want to book a table:
+Name: ${name}
+Date: ${date}
+Time: ${time}
+Guests: ${guests}`;
+
+    const phone = "919040022203"; // restaurant number
+
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
   };
 
   return (
@@ -34,96 +35,100 @@ const Booking = () => {
             className="bg-chinese-gray p-8 md:p-10 rounded-3xl border border-gray-800 shadow-2xl relative overflow-hidden"
           >
             <h1 className="text-4xl font-serif text-chinese-gold mb-2">Reserve a Table</h1>
-            <p className="text-gray-400 mb-8">Reservations recommended for lunch, brunch, and dinner.</p>
+            <p className="text-gray-400 mb-6">Reservations recommended for lunch, brunch, and dinner.</p>
             
-            <AnimatePresence mode="wait">
-              {isSubmitted ? (
-                <motion.div 
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="flex flex-col items-center justify-center py-12 text-center"
-                >
-                  <CheckCircle2 className="h-20 w-20 text-green-500 mb-6" />
-                  <h3 className="text-2xl font-serif text-white mb-2">Reservation Confirmed!</h3>
-                  <p className="text-gray-400">We have received your request. We look forward to hosting you at Taste of China.</p>
-                </motion.div>
-              ) : (
-                <motion.form 
-                  key="form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onSubmit={handleSubmit} 
-                  className="space-y-6"
-                >
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+            {/* Trust Signal */}
+            <div className="flex items-center gap-3 mb-6 bg-chinese-black/50 p-3 rounded-xl border border-gray-800 w-fit">
+              <div className="flex gap-1">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className={`h-4 w-4 ${i < 4 ? 'text-chinese-gold fill-chinese-gold' : 'text-chinese-gold fill-chinese-gold/50'}`} />
+                ))}
+              </div>
+              <span className="text-sm text-gray-300">
+                Rated <strong className="text-white">4.7</strong> by 7000+ customers on Google
+              </span>
+            </div>
+
+            {/* Urgency Signal */}
+            <div className="flex items-start gap-3 mb-8 bg-chinese-gold/10 p-4 rounded-xl border border-chinese-gold/20">
+              <AlertCircle className="h-5 w-5 text-chinese-gold shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-chinese-gold font-medium text-sm">Limited tables available today</h4>
+                <p className="text-chinese-gold/80 text-xs mt-1">Book now to avoid waiting in line!</p>
+              </div>
+            </div>
+            
+            <motion.form 
+              key="form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onSubmit={handleSubmit} 
+              className="space-y-6"
+            >
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                <input 
+                  type="text" 
+                  name="name"
+                  required
+                  className="w-full bg-chinese-black border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
+                  placeholder="John Doe"
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">Date</label>
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
                     <input 
-                      type="text" 
+                      type="date" 
+                      name="date"
                       required
-                      className="w-full bg-chinese-black border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
-                      placeholder="John Doe"
+                      className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
                     />
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Date</label>
-                      <div className="relative">
-                        <Calendar className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
-                        <input 
-                          type="date" 
-                          required
-                          className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-300 mb-2">Time</label>
-                      <div className="relative">
-                        <Clock className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
-                        <input 
-                          type="time" 
-                          required
-                          className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
-                        />
-                      </div>
-                    </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">Time</label>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
+                    <input 
+                      type="time" 
+                      name="time"
+                      required
+                      className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors"
+                    />
                   </div>
+                </div>
+              </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">Number of Guests</label>
-                    <div className="relative">
-                      <Users className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
-                      <select className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors appearance-none">
-                        <option>1 Person</option>
-                        <option>2 People</option>
-                        <option>3 People</option>
-                        <option>4 People</option>
-                        <option>5+ People</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <button 
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-chinese-red hover:bg-chinese-darkred disabled:bg-chinese-red/50 text-white py-4 rounded-lg font-medium text-lg transition-colors mt-4 flex items-center justify-center gap-2"
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Number of Guests</label>
+                <div className="relative">
+                  <Users className="absolute left-3 top-3.5 h-5 w-5 text-gray-500" />
+                  <select 
+                    name="guests"
+                    className="w-full bg-chinese-black border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-white focus:outline-none focus:border-chinese-red transition-colors appearance-none"
                   >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Processing...
-                      </>
-                    ) : (
-                      'Confirm Reservation'
-                    )}
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
+                    <option value="1 Person">1 Person</option>
+                    <option value="2 People">2 People</option>
+                    <option value="3 People">3 People</option>
+                    <option value="4 People">4 People</option>
+                    <option value="5+ People">5+ People</option>
+                  </select>
+                </div>
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white py-4 rounded-lg font-medium text-lg transition-colors mt-4 flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Confirm via WhatsApp
+              </button>
+            </motion.form>
           </motion.div>
 
           {/* Contact & Map Info */}
